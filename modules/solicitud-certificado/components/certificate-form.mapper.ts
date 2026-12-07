@@ -48,6 +48,7 @@ export function toCertificateBasicData(
     documentType: values.tipo_documento,
     documentNumber: values.dni.toLocaleUpperCase(),
     phone: values.celular,
+    birthDate: values.fechaNacimiento,
     existingStudentId: values.estudianteId || null,
   }
 
@@ -101,6 +102,7 @@ export function toCertificateBasicFormValues(data: CertificateBasicData | null):
     tipo_documento: data.documentType,
     dni: data.documentNumber,
     celular: data.phone,
+    fechaNacimiento: data.birthDate,
     estudianteId: data.existingStudentId ?? '',
   }
 }

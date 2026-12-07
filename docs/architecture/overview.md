@@ -23,6 +23,7 @@ la auditoria de dependencias tiene hallazgos bloqueantes y excepciones vencidas.
 - [SDD](sdd.md): diseno implementado, contratos, estado, despliegue y riesgos.
 - [Lectura de codigo: consulta-certificado](walkthroughs/consulta-certificado.md): archivos, llamadas, datos y seguridad del QR publico.
 - [Lectura de codigo: consulta-solicitud](walkthroughs/consulta-solicitud.md): CAPTCHA, sesion, resultados, cargo local y descarga digital.
+- [Lectura de codigo: API y seguridad](walkthroughs/api-seguridad.md): funciones, endpoints, permisos, cookies y recorridos de OTP, consulta y correo.
 - [Convenciones](conventions.md): como agregar un feature sin ceremonia.
 - [ADR-031](adr/031-pragmatic-feature-architecture.md): decision general y alternativas.
 - [Evidencia de cierre](../quality/pragmatic-simplification-baseline.md#paso-8-cierre-documental-y-limpieza).

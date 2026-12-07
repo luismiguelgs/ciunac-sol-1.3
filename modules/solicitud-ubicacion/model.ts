@@ -38,6 +38,7 @@ export type LocationBasicData = {
   documentType: LocationDocumentType
   documentNumber: string
   phone: string
+  birthDate: string
   identityDocumentUrl: string
   existingStudentId: string | null
 }

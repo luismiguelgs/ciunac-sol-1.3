@@ -100,6 +100,7 @@ describe('solicitud constancia API contracts', () => {
       tipoDocumento: 'DNI',
       numeroDocumento: '12345678',
       celular: '999888777',
+      fechaNacimiento: '2000-02-29',
       email: 'user@example.com',
       facultadId: undefined,
       escuelaId: undefined,
@@ -396,6 +397,7 @@ function constancia(overrides: ConstanciaOverrides = {}): SolicitudConstancia {
       documentType: 'DNI',
       documentNumber: '12345678',
       phone: '999888777',
+      birthDate: '2000-02-29',
       existingStudentId: null,
       isUnacStudent: false,
     },
@@ -413,7 +415,7 @@ function constancia(overrides: ConstanciaOverrides = {}): SolicitudConstancia {
 function basicForm(): ConstanciaBasicDataFormValues {
   return {
     tipo_solicitud: '5', apellidos: 'Perez', nombres: 'Maria', idioma: '2', nivel: '1',
-    tipo_documento: 'DNI', celular: '999888777', dni: '12345678', estudianteId: '',
+    tipo_documento: 'DNI', celular: '999888777', fechaNacimiento: '2000-02-29', dni: '12345678', estudianteId: '',
     estudiante: false, facultad: '', escuela: '', codigo: '',
   }
 }

@@ -14,6 +14,7 @@ import { SecurityError } from '@/modules/security/server/security-error';
 
 export const runtime = 'nodejs';
 
+/** Verifica email, proposito y codigo; sustituye el desafio por una sesion al acertar. */
 export async function POST(request: NextRequest) {
   return handleSecurityRoute('security.otp.verify.failed', async (correlationId) => {
     assertTrustedOrigin(request);
@@ -32,6 +33,7 @@ export async function POST(request: NextRequest) {
         new SecurityError(result.code, result.code === 'MAX_ATTEMPTS' ? 429 : 400, 'OTP verification rejected'),
       );
 
+      // Un codigo incorrecto conserva el contador reducido; los rechazos terminales limpian la cookie.
       if (result.code === 'VERIFICATION_FAILED') {
         writeOtpChallenge(response, result.challenge);
       } else {
@@ -41,6 +43,7 @@ export async function POST(request: NextRequest) {
     }
 
     const response = NextResponse.json({ ok: true });
+    // Esta limpieza cubre el flujo normal, no el replay deliberado de una cookie anterior.
     clearOtpChallenge(response);
     writeVerifiedSession(response, challenge.email, challenge.purpose);
     return response;

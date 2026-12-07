@@ -29,7 +29,7 @@ describe('constancia public API and HTTP contracts', () => {
     expect(calls).toEqual([
       { url: '/api/ciunac/estudiantes', method: 'POST', body: {
         nombres: 'MARIA', apellidos: 'PEREZ', tipoDocumento: 'DNI', numeroDocumento: '12345678',
-        celular: '999888777', email: 'user@example.com',
+        celular: '999888777', fechaNacimiento: '2000-02-29', email: 'user@example.com',
       } },
       { url: '/api/ciunac/solicitudes', method: 'POST', body: {
         estudianteId: 'student-1', tipoSolicitudId: typeId, idiomaId: 2, nivelId: 1,
@@ -134,7 +134,7 @@ function request(typeId: 5 | 6 = 5): SolicitudConstancia {
     email: 'user@example.com',
     basicData: {
       typeId, languageId: 2, levelId: 1, names: 'Maria', lastNames: 'Perez', documentType: 'DNI',
-      documentNumber: '12345678', phone: '999888777', existingStudentId: null, isUnacStudent: false,
+      documentNumber: '12345678', phone: '999888777', birthDate: '2000-02-29', existingStudentId: null, isUnacStudent: false,
     },
     payment: { amount: 30, voucher: {
       number: '123456789012345', paidAt: '2026-08-01T00:00:00.000Z', url: '/voucher.png',

@@ -1,5 +1,6 @@
 import { paymentSchema } from '@/modules/shared/application/payment.schema'
 import { z } from 'zod'
+import { birthDateSchema } from '@/modules/shared/application/birth-date.schema'
 import { AppError } from '@/modules/shared/application/errors/app-error'
 import type { SolicitudCertificado } from './model'
 
@@ -12,6 +13,7 @@ const commonBasicFields = {
   documentType: z.enum(['DNI', 'CE', 'PASAPORTE']),
   documentNumber: z.string().trim().min(8).max(9),
   phone: z.string().trim().regex(/^\d{9}$/),
+  birthDate: birthDateSchema,
   existingStudentId: z.string().trim().min(1).nullable(),
 } as const
 

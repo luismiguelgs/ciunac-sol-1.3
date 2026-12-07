@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { format, getMonth, getYear, setMonth, setYear } from "date-fns"
+import { format, getMonth, getYear, parseISO, setMonth, setYear } from "date-fns"
 import { Calendar as CalendarIcon } from "lucide-react"
 import { es } from "date-fns/locale";
 import { cn } from "@/lib/utils"
@@ -24,16 +24,20 @@ interface DatePickerProps<T extends FieldValues> {
     startYear?: number
     endYear?: number
     disabled?: boolean
+    valueFormat?: "date" | "iso-date"
+    maxDate?: Date
 }
 
 export function DatePicker<T extends FieldValues>({
 	control,
 	name,
   disabled = false,
+  valueFormat = "date",
+  maxDate,
 	label,
 	description,
 	startYear = getYear(new Date()) - 80,
-	endYear = getYear(new Date()) + 0,
+	endYear = getYear(maxDate ?? new Date()),
 }: DatePickerProps<T>) {
   const months = [
     "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
@@ -53,44 +57,52 @@ export function DatePicker<T extends FieldValues>({
     <FormField
       control={control}
       name={name}
-      render={({ field }) => (
+      render={({ field }) => {
+        const selectedDate = valueFormat === "iso-date"
+          ? (field.value ? parseISO(field.value) : undefined)
+          : field.value
+
+        return (
         <FormItem className="flex flex-col min-h-[70px]">
           <FormLabel>{label}</FormLabel>
-          <FormControl>
             <Popover
               open={open}
               onOpenChange={(v) => {
                 setOpen(v)
                 if (v) {
-                  setCurrentMonth(field.value || new Date())
+                  setCurrentMonth(selectedDate ?? maxDate ?? new Date())
                 }
               }}
             >
               <PopoverTrigger asChild>
+                <FormControl>
                 <Button
+                  ref={field.ref}
+                  onBlur={field.onBlur}
+                  type="button"
                   disabled={disabled}
                   variant={"outline"}
                   className={cn(
                     "w-full justify-start text-left font-normal",
-                    !field.value && "text-muted-foreground"
+                    !selectedDate && "text-muted-foreground"
                   )}
                 >
                   <CalendarIcon className="mr-2 h-4 w-4" />
-                  {field.value ? format(field.value, "dd/MM/yyyy") : <span>Seleccionar fecha</span>}
+                  {selectedDate ? format(selectedDate, "dd/MM/yyyy") : <span>Seleccionar fecha</span>}
                 </Button>
+                </FormControl>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0">
                 <div className="flex justify-between p-2">
                   <Select
                     onValueChange={(month) => {
-                      const base = field.value || currentMonth || new Date()
-                      const newDate = setMonth(base, months.indexOf(month))
+                      const newDate = setMonth(currentMonth, months.indexOf(month))
                       setCurrentMonth(newDate)
-                      field.onChange(newDate)
+                      if (valueFormat === "date") field.onChange(newDate)
                     }}
                     value={months[getMonth(currentMonth)]}
                   >
-                    <SelectTrigger className="w-[110px]">
+                    <SelectTrigger aria-label="Mes" className="w-[110px]">
                       <SelectValue placeholder="Mes" />
                     </SelectTrigger>
                     <SelectContent>
@@ -101,14 +113,13 @@ export function DatePicker<T extends FieldValues>({
                   </Select>
                   <Select
                     onValueChange={(year) => {
-                      const base = field.value || currentMonth || new Date()
-                      const newDate = setYear(base, parseInt(year))
+                      const newDate = setYear(currentMonth, Number(year))
                       setCurrentMonth(newDate)
-                      field.onChange(newDate)
+                      if (valueFormat === "date") field.onChange(newDate)
                     }}
                     value={getYear(currentMonth).toString()}
                   >
-                    <SelectTrigger className="w-[110px]">
+                    <SelectTrigger aria-label="Año" className="w-[110px]">
                       <SelectValue placeholder="Año" />
                     </SelectTrigger>
                     <SelectContent>
@@ -121,13 +132,19 @@ export function DatePicker<T extends FieldValues>({
 
                 <Calendar
                   mode="single"
-                  selected={field.value}
+                  selected={selectedDate}
                   onSelect={(date) => {
                     if (date) setCurrentMonth(date)
-                    field.onChange(date)
+                    if (valueFormat === "iso-date") {
+                      field.onChange(date ? format(date, "yyyy-MM-dd") : "")
+                    } else {
+                      field.onChange(date)
+                    }
                   }}
                   onMonthChange={setCurrentMonth}
                   month={currentMonth}
+                  endMonth={maxDate}
+                  disabled={maxDate ? { after: maxDate } : undefined}
                   initialFocus
 				  //weekStartsOn={0}
                   locale={es}
@@ -135,11 +152,11 @@ export function DatePicker<T extends FieldValues>({
 
               </PopoverContent>
             </Popover>
-          </FormControl>
           <FormDescription>{description}</FormDescription>
           <FormMessage />
         </FormItem>
-      )}
+        )
+      }}
     />
 	</div>
   )

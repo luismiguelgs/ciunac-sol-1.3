@@ -7,6 +7,7 @@ type CaptchaResponse = {
   'error-codes'?: string[];
 };
 
+/** Consulta siteverify con secreto privado; exige success=true y distingue rechazo de indisponibilidad. */
 export async function verifyCaptchaToken(
   token: string,
   remoteIp?: string,

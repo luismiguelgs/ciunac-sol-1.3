@@ -15,6 +15,7 @@ export default function SolicitudSummary({ solicitud, catalogs }: { solicitud: S
     ['Nombres', basicData.names.toLocaleUpperCase()],
     ['Documento', `${basicData.documentType}: ${basicData.documentNumber}`],
     ['Celular', basicData.phone],
+    ['Fecha de nacimiento', basicData.birthDate.split('-').reverse().join('/')],
     ['Correo', solicitud.email],
     ['Alumno CIUNAC', solicitud.isCiunacStudent ? 'Si' : 'No'],
     ['Pago', `S/${payment.amount.toFixed(2)}`],

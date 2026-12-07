@@ -1,5 +1,6 @@
 import { paymentSchema } from '@/modules/shared/application/payment.schema'
 import { z } from 'zod'
+import { birthDateSchema } from '@/modules/shared/application/birth-date.schema'
 import { AppError } from '@/modules/shared/application/errors/app-error'
 import { isLocationDocument, type SolicitudUbicacion } from './model'
 
@@ -15,6 +16,7 @@ const basicDataSchema = z.object({
   documentType: z.enum(['DNI', 'CE', 'PASAPORTE']),
   documentNumber: z.string().trim().regex(/^[A-Za-z0-9]{8,9}$/),
   phone: z.string().trim().regex(/^\d{9}$/),
+  birthDate: birthDateSchema,
   identityDocumentUrl: documentReference,
   existingStudentId: z.string().trim().min(1).nullable(),
 }).strict().superRefine((data, context) => {

@@ -10,6 +10,7 @@ import {
 
 export const runtime = 'nodejs'
 
+/** Guarda el perfil CIUNAC declarado en cookie cifrada; exige sesion OTP de UBICACION. */
 export async function POST(request: NextRequest) {
   return handleSecurityRoute('security.location.profile.failed', async () => {
     assertTrustedOrigin(request)

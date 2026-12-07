@@ -35,6 +35,7 @@ type CertificateBasicDataBase = {
   documentType: CertificateDocumentType
   documentNumber: string
   phone: string
+  birthDate: string
   existingStudentId: string | null
 }
 

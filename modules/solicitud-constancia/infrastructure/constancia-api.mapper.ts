@@ -24,6 +24,7 @@ type ConstanciaStudentRequestDto = {
   tipoDocumento: SolicitudConstancia['basicData']['documentType']
   numeroDocumento: string
   celular: string
+  fechaNacimiento: string
   email: string
   facultadId?: number
   escuelaId?: number
@@ -38,6 +39,7 @@ export function toConstanciaStudentRequestDto(solicitud: SolicitudConstancia): C
     tipoDocumento: basicData.documentType,
     numeroDocumento: basicData.documentNumber,
     celular: basicData.phone,
+    fechaNacimiento: basicData.birthDate,
     email: solicitud.email,
     facultadId: basicData.isUnacStudent ? basicData.facultyId : undefined,
     escuelaId: basicData.isUnacStudent ? basicData.schoolId : undefined,

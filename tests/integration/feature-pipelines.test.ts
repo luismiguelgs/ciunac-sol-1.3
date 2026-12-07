@@ -49,6 +49,7 @@ describe('certificate registration pipeline', () => {
       nombres: 'MARIA',
       apellidos: 'PEREZ',
       numeroDocumento: '12345678',
+      fechaNacimiento: '2000-02-29',
     })
     expect(requests[1].body).toMatchObject({
       estudianteId: 'student-1',
@@ -198,6 +199,7 @@ function certificateRequest(): SolicitudCertificado {
       documentType: 'DNI',
       documentNumber: '12345678',
       phone: '999888777',
+      birthDate: '2000-02-29',
       existingStudentId: null,
       isUnacStudent: false,
     },

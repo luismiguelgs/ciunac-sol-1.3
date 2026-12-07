@@ -68,6 +68,7 @@ como aprobacion de despliegue. Ver [auditoria vigente](./docs/quality/dependency
 - [Arquitectura completa](./docs/architecture/complete-architecture.md)
 - [Flujo de codigo: consulta-certificado](./docs/architecture/walkthroughs/consulta-certificado.md)
 - [Flujo de codigo: consulta-solicitud](./docs/architecture/walkthroughs/consulta-solicitud.md)
+- [Flujo de codigo: API y seguridad](./docs/architecture/walkthroughs/api-seguridad.md)
 - [Overview](./docs/architecture/overview.md)
 - [SDD vigente](./docs/architecture/sdd.md)
 - [Cierre de simplificacion](./docs/quality/pragmatic-simplification-baseline.md#paso-8-cierre-documental-y-limpieza)

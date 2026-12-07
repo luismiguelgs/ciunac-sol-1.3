@@ -16,6 +16,7 @@ export type SecurityErrorCode =
   | 'UPSTREAM_ERROR'
   | 'SERVICE_UNAVAILABLE';
 
+/** Codigo/status controlados para rutas API; message es tecnico y no se devuelve al usuario. */
 export class SecurityError extends Error {
   constructor(
     readonly code: SecurityErrorCode,

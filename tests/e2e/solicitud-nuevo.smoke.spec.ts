@@ -23,7 +23,7 @@ async function verifyNewStudentEmail(page: Page, request: Parameters<typeof getM
 }
 
 async function chooseBirthDate(page: Page) {
-  await page.getByRole('button', { name: /Seleccionar fecha/i }).click()
+  await page.getByRole('button', { name: 'Fecha de Nacimiento' }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('combobox').nth(1).click()
   await page.getByRole('option', { name: '2000', exact: true }).click()

@@ -1,4 +1,5 @@
 import { expect, Page, test } from '@playwright/test'
+import { selectBirthDate } from './support/birth-date'
 import {
   getMockOtp,
   getMockRequests,
@@ -39,6 +40,7 @@ async function completeConstanciaBasicData(page: Page) {
   await page.locator('input[name="apellidos"]').fill('PRUEBA E2E')
   await page.locator('input[name="nombres"]').fill('MARIA')
   await page.locator('input[name="celular"]').fill('999888777')
+  await selectBirthDate(page)
   await page.getByRole('button', { name: 'Siguiente' }).click()
 }
 

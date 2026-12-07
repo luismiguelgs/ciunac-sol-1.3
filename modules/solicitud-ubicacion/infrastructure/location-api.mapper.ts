@@ -28,6 +28,7 @@ export function toLocationStudentRequestDto(solicitud: SolicitudUbicacion): Loca
     tipoDocumento: solicitud.basicData.documentType,
     numeroDocumento: solicitud.basicData.documentNumber,
     celular: solicitud.basicData.phone,
+    fechaNacimiento: solicitud.basicData.birthDate,
     email: solicitud.email,
     imgDoc: solicitud.basicData.identityDocumentUrl,
   }

@@ -9,6 +9,9 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { StepperControl } from '@/components/stepper'
 import InputField from '@/components/forms/input.field'
+import { DatePicker } from '@/components/forms/date-picker.new'
+import { parseISO } from 'date-fns'
+import { todayInLima } from '@/modules/shared/application/birth-date.schema'
 import { RadioGroupField } from '@/components/forms/radio-group.field'
 import { MySelect } from '@/components/forms/myselect.field'
 import SwithField from '@/components/forms/switch.field'
@@ -149,6 +152,13 @@ export default function BasicData({ activeStep, steps, catalogs, defaultData, se
               <InputField label="Apellidos" name="apellidos" control={form.control} />
               <InputField label="Nombres" name="nombres" control={form.control} />
               <InputField label="Celular" name="celular" type="tel" inputRef={phoneRef} control={form.control} />
+              <DatePicker
+                label="Fecha de nacimiento"
+                name="fechaNacimiento"
+                valueFormat="iso-date"
+                maxDate={parseISO(todayInLima())}
+                control={form.control}
+              />
             </div>
           </CardContent>
         </Card>

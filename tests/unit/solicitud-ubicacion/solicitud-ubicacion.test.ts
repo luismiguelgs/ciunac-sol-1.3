@@ -105,6 +105,7 @@ describe('location DTOs, external responses and gateways', () => {
       tipoDocumento: 'DNI',
       numeroDocumento: '12345678',
       celular: '999888777',
+      fechaNacimiento: '2000-02-29',
       email: 'user@example.com',
       imgDoc: '/identity.pdf',
     })
@@ -378,6 +379,7 @@ function locationRequest(options: { ciunac?: boolean } = {}): SolicitudUbicacion
       documentType: 'DNI',
       documentNumber: '12345678',
       phone: '999888777',
+      birthDate: '2000-02-29',
       identityDocumentUrl: '/identity.pdf',
       existingStudentId: null,
     },
@@ -396,7 +398,7 @@ function locationRequest(options: { ciunac?: boolean } = {}): SolicitudUbicacion
 function basicForm() {
   return {
     idioma: '2', nivel: '1', apellidos: 'Perez', nombres: 'Maria', img_dni: '/identity.pdf',
-    tipo_documento: 'DNI' as const, dni: '12345678', celular: '999888777', estudianteId: '',
+    tipo_documento: 'DNI' as const, dni: '12345678', celular: '999888777', fechaNacimiento: '2000-02-29', estudianteId: '',
   }
 }
 

@@ -27,6 +27,7 @@ export default function SolicitudSummary({ solicitud, catalogs }: Props) {
     ['Nombres', basicData.names.toLocaleUpperCase()],
     ['Documento', `${basicData.documentType}: ${basicData.documentNumber}`],
     ['Celular', basicData.phone],
+    ['Fecha de nacimiento', basicData.birthDate.split('-').reverse().join('/')],
     ['Correo', solicitud.email],
     ['Alumno UNAC', basicData.isUnacStudent ? 'Si' : 'No'],
     ['Facultad', faculty],

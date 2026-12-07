@@ -36,6 +36,7 @@ export function toLocationBasicData(
     documentType: values.tipo_documento,
     documentNumber: values.dni.toLocaleUpperCase(),
     phone: values.celular,
+    birthDate: values.fechaNacimiento,
     identityDocumentUrl: values.img_dni,
     existingStudentId: values.estudianteId || null,
   }
@@ -64,6 +65,7 @@ export function toLocationBasicFormValues(data: LocationBasicData | null): Locat
     tipo_documento: data.documentType,
     dni: data.documentNumber,
     celular: data.phone,
+    fechaNacimiento: data.birthDate,
     estudianteId: data.existingStudentId ?? '',
   }
 }

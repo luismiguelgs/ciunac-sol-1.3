@@ -1,4 +1,5 @@
 import { expect, Page, test } from '@playwright/test'
+import { selectBirthDate } from './support/birth-date'
 import {
   getMockOtp,
   getMockRequests,
@@ -43,6 +44,7 @@ async function completeBasicData(page: Page, isCiunacStudent = false) {
   await page.locator('input[name="apellidos"]').fill('PRUEBA E2E')
   await page.locator('input[name="nombres"]').fill('MARIA')
   await page.locator('input[name="celular"]').fill('999888777')
+  await selectBirthDate(page)
   await page.locator('input[type="file"]').setInputFiles({
     name: 'dni.png',
     mimeType: 'image/png',
@@ -195,6 +197,7 @@ test('rechaza documento de identidad y certificado con firma falsa', async ({ pa
   await page.locator('input[name="apellidos"]').fill('PRUEBA E2E')
   await page.locator('input[name="nombres"]').fill('MARIA')
   await page.locator('input[name="celular"]').fill('999888777')
+  await selectBirthDate(page)
   await page.locator('input[type="file"]').setInputFiles({
     name: 'dni.png', mimeType: 'image/png', buffer: png,
   })

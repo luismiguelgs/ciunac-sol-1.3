@@ -46,6 +46,7 @@ type CookieDefinition<T extends { expiresAt: number }> = {
   enforceExpiration: boolean;
 };
 
+// El desafio puede leerse vencido: otp.ts informa expiracion y conserva historial para el reenvio.
 const challengeCookie = defineCookie<OtpChallenge>(
   'ciunac_otp_challenge',
   CHALLENGE_COOKIE_MS,
@@ -68,18 +69,22 @@ const receiptCookie = defineCookie(
   isNotificationReceipt,
 );
 
+/** Recupera el desafio validado estructuralmente; su expiracion se decide en la operacion OTP. */
 export function readOtpChallenge(request: NextRequest): OtpChallenge | null {
   return readRequestCookie(request, challengeCookie);
 }
 
+/** Guarda en la respuesta el nuevo desafio o sus intentos reducidos, cifrados en cookie. */
 export function writeOtpChallenge(response: NextResponse, challenge: OtpChallenge): void {
   writeCookie(response, challengeCookie, challenge);
 }
 
+/** Expira la cookie en el navegador; no revoca copias antiguas en un almacen server-side. */
 export function clearOtpChallenge(response: NextResponse): void {
   clearCookie(response, challengeCookie);
 }
 
+/** Lee correo verificado desde un Route Handler; rechaza cookie invalida, vencida o proposito distinto. */
 export function readVerifiedSessionFromRequest(
   request: NextRequest,
   purpose?: OtpPurpose,
@@ -88,6 +93,7 @@ export function readVerifiedSessionFromRequest(
   return session && (!purpose || session.purpose === purpose) ? session : null;
 }
 
+/** Emite 15 minutos de sesion de correo para un proposito, sin autorizar otros flujos. */
 export function writeVerifiedSession(
   response: NextResponse,
   email: string,
@@ -102,11 +108,13 @@ export function writeVerifiedSession(
   });
 }
 
+/** Equivalente server-side para paginas que leen cookies() sin disponer de NextRequest. */
 export async function readVerifiedSession(purpose?: OtpPurpose): Promise<VerifiedSession | null> {
   const session = await readServerCookie(verifiedCookie);
   return session && (!purpose || session.purpose === purpose) ? session : null;
 }
 
+/** Emite 10 minutos de consulta por documento/tipo; no acredita identidad ni correo del solicitante. */
 export function writeConsultationSession(
   response: NextResponse,
   documento: string,
@@ -121,10 +129,12 @@ export function writeConsultationSession(
   });
 }
 
+/** Lee una consulta vigente para el BFF; el consumidor decide tipo y autorizacion del recurso. */
 export function readConsultationSessionFromRequest(request: NextRequest): ConsultationSession | null {
   return readRequestCookie(request, consultationCookie);
 }
 
+/** Protege paginas de resultados comparando tipo/documento cuando se proporcionan. */
 export async function readConsultationSession(
   type?: ConsultationType,
   documento?: string,
@@ -135,6 +145,7 @@ export async function readConsultationSession(
   return session;
 }
 
+/** Guarda 15 minutos el comprobante de aceptacion HTTP del correo para tipo y referencia. */
 export function writeNotificationReceipt(
   response: NextResponse,
   receiptId: string,
@@ -151,6 +162,7 @@ export function writeNotificationReceipt(
   });
 }
 
+/** Confirma receiptId, tipo, vigencia y referencia opcional antes de mostrar la finalizacion. */
 export async function readNotificationReceipt(
   receiptId: string | undefined,
   type: NotificationType,
@@ -163,6 +175,7 @@ export async function readNotificationReceipt(
   return receipt;
 }
 
+// Agrupa nombre, validador y politica de vigencia para reutilizar cifrado sin mezclar tipos de sesion.
 function defineCookie<T extends { expiresAt: number }>(
   name: string,
   maxAgeMs: number,
@@ -172,6 +185,7 @@ function defineCookie<T extends { expiresAt: number }>(
   return { name, maxAgeMs, validate, enforceExpiration };
 }
 
+// Adapta las cookies de NextRequest al mismo lector usado por Server Components.
 function readRequestCookie<T extends { expiresAt: number }>(
   request: NextRequest,
   definition: CookieDefinition<T>,
@@ -179,6 +193,7 @@ function readRequestCookie<T extends { expiresAt: number }>(
   return decodeCookie(definition, request.cookies.get(definition.name)?.value);
 }
 
+// cookies() es asincrono en Next; la validacion posterior no depende de esa API.
 async function readServerCookie<T extends { expiresAt: number }>(
   definition: CookieDefinition<T>,
 ): Promise<T | null> {
@@ -186,6 +201,7 @@ async function readServerCookie<T extends { expiresAt: number }>(
   return decodeCookie(definition, cookieStore.get(definition.name)?.value);
 }
 
+// Descifrar no prueba forma ni vigencia: ambas comprobaciones preceden al uso del payload.
 function decodeCookie<T extends { expiresAt: number }>(
   definition: CookieDefinition<T>,
   value: string | undefined,
@@ -196,6 +212,7 @@ function decodeCookie<T extends { expiresAt: number }>(
   return payload;
 }
 
+// Cifra el payload y agrega Set-Cookie a la respuesta; no escribe estado persistente en servidor.
 function writeCookie<T extends { expiresAt: number }>(
   response: NextResponse,
   definition: CookieDefinition<T>,
@@ -208,10 +225,12 @@ function writeCookie<T extends { expiresAt: number }>(
   );
 }
 
+// Mantiene nombre/path y fuerza maxAge=0 para eliminar la cookie correcta en el navegador.
 function clearCookie<T extends { expiresAt: number }>(response: NextResponse, definition: CookieDefinition<T>): void {
   response.cookies.set(definition.name, '', { ...cookieOptions(0), maxAge: 0 });
 }
 
+// maxAge usa segundos; Secure solo en produccion permite desarrollo HTTP local sin cambiar HttpOnly.
 function cookieOptions(maxAgeMs: number) {
   return {
     httpOnly: true,
@@ -222,6 +241,7 @@ function cookieOptions(maxAgeMs: number) {
   };
 }
 
+// Estas guardas comprueban estructura; los plazos y permisos se evaluan al leer o verificar.
 function isOtpChallenge(value: unknown): value is OtpChallenge {
   return isRecord(value)
     && typeof value.challengeId === 'string'

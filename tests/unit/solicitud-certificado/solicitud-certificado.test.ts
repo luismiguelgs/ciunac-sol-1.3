@@ -182,6 +182,7 @@ describe('certificate API contracts and mappers', () => {
       tipoDocumento: 'DNI',
       numeroDocumento: '12345678',
       celular: '999888777',
+      fechaNacimiento: '2000-02-29',
       email: 'user@example.com',
       facultadId: undefined,
       escuelaId: undefined,
@@ -441,6 +442,7 @@ function certificate(overrides: CertificateOverrides = {}): SolicitudCertificado
       documentType: overrides.documentType ?? 'DNI',
       documentNumber: overrides.documentNumber ?? '12345678',
       phone: '999888777',
+      birthDate: '2000-02-29',
       existingStudentId: null,
       isUnacStudent: false,
     },
@@ -459,7 +461,7 @@ function basicForm(): CertificateBasicDataFormValues {
   return {
     tipo_solicitud: '1', idioma: '2', nivel: '1', apellidos: 'Perez', nombres: 'Maria',
     facultad: '', estudiante: false, escuela: '', codigo: '', tipo_documento: 'DNI',
-    dni: '12345678', celular: '999888777', estudianteId: '',
+    dni: '12345678', celular: '999888777', fechaNacimiento: '2000-02-29', estudianteId: '',
   }
 }
 

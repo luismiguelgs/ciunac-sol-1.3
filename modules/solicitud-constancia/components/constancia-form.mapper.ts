@@ -47,6 +47,7 @@ export function toConstanciaBasicData(
     documentType: values.tipo_documento,
     documentNumber: values.dni.toLocaleUpperCase(),
     phone: values.celular,
+    birthDate: values.fechaNacimiento,
     existingStudentId: values.estudianteId || null,
   }
   if (!values.estudiante) return { ...common, isUnacStudent: false }
@@ -94,6 +95,7 @@ export function toConstanciaBasicFormValues(data: ConstanciaBasicData | null): C
     nivel: String(data.levelId),
     tipo_documento: data.documentType,
     celular: data.phone,
+    fechaNacimiento: data.birthDate,
     dni: data.documentNumber,
     estudianteId: data.existingStudentId ?? '',
     estudiante: data.isUnacStudent,

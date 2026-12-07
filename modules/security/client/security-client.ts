@@ -2,6 +2,7 @@ import { requestJson } from '@/modules/shared/infrastructure/http/browser-http';
 import { AppError } from '@/modules/shared/application/errors/app-error';
 import { ConsultationType, NotificationType, OtpPurpose } from '@/modules/security/domain/security.types';
 
+// Usa transporte same-origin y rechaza payloads falsy; el generico no valida su estructura en runtime.
 async function postSecurity<TResponse, TBody>(path: string, body: TBody): Promise<TResponse> {
   const payload = await requestJson<TResponse>(path, 'POST', body);
   if (!payload) {
@@ -10,6 +11,7 @@ async function postSecurity<TResponse, TBody>(path: string, body: TBody): Promis
   return payload;
 }
 
+/** Solicita el envio del OTP al servidor y obtiene tiempos para la UI, nunca el codigo generado. */
 export function requestOtp(email: string, purpose: OtpPurpose, captchaToken: string) {
   return postSecurity<{
     ok: true;
@@ -21,6 +23,7 @@ export function requestOtp(email: string, purpose: OtpPurpose, captchaToken: str
   );
 }
 
+/** Envia el codigo introducido; solo el servidor lo compara y emite la cookie HttpOnly. */
 export function verifyOtp(email: string, purpose: OtpPurpose, code: string) {
   return postSecurity<{ ok: true }, { email: string; purpose: OtpPurpose; code: string }>(
     '/api/security/otp/verify',
@@ -28,6 +31,7 @@ export function verifyOtp(email: string, purpose: OtpPurpose, code: string) {
   );
 }
 
+/** Consulta existencia con CAPTCHA y valida ok/found; la lista completa se carga en otra peticion. */
 export async function consultByDocument(documento: string, type: ConsultationType, captchaToken: string) {
   const response = await postSecurity<unknown, { documento: string; type: ConsultationType; captchaToken: string }>(
     '/api/security/consulta',
@@ -42,6 +46,7 @@ export async function consultByDocument(documento: string, type: ConsultationTyp
   return response;
 }
 
+/** Notifica una referencia ya guardada; devuelve receiptId sin repetir el registro del feature. */
 export function sendSecureNotification(type: NotificationType, reference: string) {
   return postSecurity<{ ok: true; receiptId: string }, { type: NotificationType; reference: string }>(
     '/api/security/notifications',
@@ -49,6 +54,7 @@ export function sendSecureNotification(type: NotificationType, reference: string
   );
 }
 
+// Comprueba solo el pequeno contrato de seguridad, sin importar schemas internos de consultas.
 function isConsultationCheckResponse(value: unknown): value is { ok: true; found: boolean } {
   return typeof value === 'object'
     && value !== null

@@ -33,7 +33,7 @@ describe('location public pipeline', () => {
       { url: '/api/ciunac/estudiantes' + (existing ? '/student-1' : ''), method: existing ? 'PATCH' : 'POST',
         body: {
           nombres: 'MARIA', apellidos: 'PEREZ', tipoDocumento: 'DNI', numeroDocumento: '12345678',
-          celular: '999888777', email: 'user@example.com', imgDoc: '/identity.pdf',
+          celular: '999888777', fechaNacimiento: '2000-02-29', email: 'user@example.com', imgDoc: '/identity.pdf',
         },
       },
       { url: '/api/ciunac/solicitudes', method: 'POST', body: {
@@ -133,7 +133,7 @@ function location(ciunac = false, existing = false): SolicitudUbicacion {
     email: 'user@example.com', isCiunacStudent: ciunac,
     basicData: {
       languageId: 2, levelId: ciunac ? 2 : 1, names: 'Maria', lastNames: 'Perez',
-      documentType: 'DNI', documentNumber: '12345678', phone: '999888777',
+      documentType: 'DNI', documentNumber: '12345678', phone: '999888777', birthDate: '2000-02-29',
       identityDocumentUrl: '/identity.pdf', existingStudentId: existing ? 'student-1' : null,
     },
     payment: {

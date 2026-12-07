@@ -6,6 +6,7 @@ type CiunacRequestOptions = {
   body?: unknown;
 };
 
+/** Transporte privado CIUNAC, sin cache ni reintentos; el consumidor valida la estructura del JSON. */
 export async function ciunacRequest<T>(path: string, options: CiunacRequestOptions = {}): Promise<T | null> {
   const { apiKey, apiUrl } = getCiunacConfig();
   const normalizedPath = path.replace(/^\/+/, '');
@@ -16,6 +17,7 @@ export async function ciunacRequest<T>(path: string, options: CiunacRequestOptio
 
   const method = options.method ?? 'GET';
   const isFormData = options.body instanceof FormData;
+  // La credencial se agrega aqui, nunca en el transporte del navegador.
   const headers = new Headers({ 'x-api-key': apiKey });
   if (options.body !== undefined && !isFormData) headers.set('Content-Type', 'application/json');
   const requestBody: BodyInit | undefined = options.body === undefined
@@ -42,6 +44,7 @@ export async function ciunacRequest<T>(path: string, options: CiunacRequestOptio
     throw new SecurityError('UPSTREAM_ERROR', status, 'CIUNAC API rejected the request');
   }
 
+  // Leer JSON no valida el DTO. Cuerpo ausente o JSON null resultan en null para el consumidor.
   const text = await response.text();
   if (!text) return null;
 

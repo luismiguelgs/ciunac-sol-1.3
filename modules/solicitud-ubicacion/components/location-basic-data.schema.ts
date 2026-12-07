@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { birthDateSchema } from '@/modules/shared/application/birth-date.schema'
 import { isLocationDocument } from '../model'
 
 const required = 'El campo es requerido.'
@@ -11,6 +12,7 @@ export const locationBasicDataFormSchema = z.object({
   img_dni: z.string().trim().min(1, 'Debe cargar su documento de identidad.').max(2048),
   tipo_documento: z.enum(['DNI', 'CE', 'PASAPORTE']),
   celular: z.string().trim().regex(/^\d{9}$/, 'El celular debe tener 9 digitos.'),
+  fechaNacimiento: birthDateSchema,
   dni: z.string().trim().regex(/^[A-Za-z0-9]{8,9}$/, 'El documento no es valido.'),
   estudianteId: z.string().trim(),
 }).strict().superRefine((data, context) => {
@@ -34,5 +36,6 @@ export const locationBasicDataInitialValues: LocationBasicDataFormValues = {
   tipo_documento: 'DNI',
   dni: '',
   celular: '',
+  fechaNacimiento: '',
   estudianteId: '',
 }

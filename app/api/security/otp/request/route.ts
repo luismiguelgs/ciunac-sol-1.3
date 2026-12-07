@@ -14,6 +14,7 @@ import { readOtpChallenge, writeOtpChallenge } from '@/modules/security/server/s
 
 export const runtime = 'nodejs';
 
+/** Verifica CAPTCHA, genera el OTP y envia correo; publica tiempos, nunca el codigo. */
 export async function POST(request: NextRequest) {
   return handleSecurityRoute('security.otp.request.failed', async () => {
     assertTrustedOrigin(request);
@@ -42,6 +43,7 @@ export async function POST(request: NextRequest) {
       expiresInSeconds: OTP_EXPIRATION_SECONDS,
       resendInSeconds: OTP_RESEND_DELAY_SECONDS,
     }, { status: 202 });
+    // Solo instala el desafio si mailer acepto la peticion; no confirma entrega SMTP.
     writeOtpChallenge(response, challenge);
     return response;
   });

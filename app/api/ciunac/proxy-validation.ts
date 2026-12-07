@@ -13,6 +13,7 @@ import type { VerifiedSession } from '@/modules/security/server/session'
 import { SecurityError } from '@/modules/security/server/security-error'
 import { validateVoucherUpload } from '@/modules/security/server/voucher-upload-validation'
 import { MAX_VOUCHER_FILE_BYTES } from '@/modules/shared/domain/voucher-file-policy'
+import { birthDateSchema } from '@/modules/shared/application/birth-date.schema'
 import {
   validateScholarshipDocumentUpload,
   validateScholarshipRequest,
@@ -40,6 +41,7 @@ const studentRequestSchema = z.object({
   tipoDocumento: z.enum(['DNI', 'CE', 'PASAPORTE']),
   numeroDocumento: z.string().trim().min(8).max(12).regex(/^[A-Za-z0-9]+$/),
   celular: z.string().trim().min(7).max(20),
+  fechaNacimiento: birthDateSchema,
   email: z.string().trim().email().max(254).transform((email) => email.toLowerCase()),
   facultadId: z.number().int().positive().optional(),
   escuelaId: z.number().int().positive().optional(),
@@ -47,6 +49,7 @@ const studentRequestSchema = z.object({
   imgDoc: documentReference.optional(),
 }).strict()
 
+// Valida forma, no propiedad: hoy acepta un boolean y una fecha proporcionados por el cliente.
 const digitalAcceptanceSchema = z.object({
   aceptado: z.boolean(),
   fechaAceptacion: z.string().datetime(),
@@ -61,6 +64,7 @@ const requestCargoTypeSchema = z.object({
   }).passthrough(),
 }).passthrough()
 
+/** Selecciona un validador segun operacion/sesion y devuelve el body que se reenviara. */
 export async function validateCiunacProxyBody(
   request: NextRequest,
   method: CiunacProxyMethod,
@@ -95,6 +99,7 @@ export async function validateCiunacProxyBody(
   }
 }
 
+/** Comprueba el tipo del cargo contra el flujo OTP; no valida las otras respuestas del proxy. */
 export function validateCiunacProxyResponse(
   operation: CiunacProxyOperation,
   value: unknown,
@@ -111,6 +116,7 @@ export function validateCiunacProxyResponse(
   }
 }
 
+/** Autoriza el tipo antes de delegar precio, perfil y DTO al unico feature correspondiente. */
 async function validateRequest(
   request: NextRequest,
   value: unknown,
@@ -127,18 +133,21 @@ async function validateRequest(
   throw new SecurityError('FORBIDDEN', 403, 'Session cannot create requests')
 }
 
+// El estudiante de certificados/constancias comparte contrato; ubicacion usa su validador propio.
 function validateStudentRequest(value: unknown, session: VerifiedSession) {
   const student = parseOrReject(studentRequestSchema, value, 'Student payload is invalid')
   assertVerifiedEmail(student.email, session)
   return student
 }
 
+// La sesion es la autoridad del correo; un body manipulado no puede sustituirlo.
 function assertVerifiedEmail(email: string, session: VerifiedSession): void {
   if (email.trim().toLowerCase() !== session.email.toLowerCase()) {
     throw new SecurityError('FORBIDDEN', 403, 'Email does not match verified session')
   }
 }
 
+// Ubicacion envuelve el DTO en request. Solo extrae para autorizar: no reemplaza el schema del feature.
 function readRequestTypeId(value: unknown, purpose: OtpPurpose): number {
   if (!value || typeof value !== 'object') return Number.NaN
   const request = purpose === 'UBICACION' && 'request' in value
@@ -148,6 +157,7 @@ function readRequestTypeId(value: unknown, purpose: OtpPurpose): number {
   return Number((request as { tipoSolicitudId?: unknown }).tipoSolicitudId)
 }
 
+/** Revisa el sobre multipart y delega extension/firma a la politica del archivo, sin subirlo aun. */
 async function readUpload(
   request: NextRequest,
   operation: CiunacProxyOperation,
@@ -172,6 +182,7 @@ async function readUpload(
   if (operation === 'voucher.upload') await validateVoucherUpload(formData)
   if (operation === 'identity-document.upload') await validateIdentityDocumentUpload(formData)
   if (operation === 'academic-document.upload') {
+    // La ruta backend historica upload/becas sirve a ambos flujos, pero sus politicas son distintas.
     if (purpose === 'UBICACION') await validateLocationStudyCertificateUpload(formData)
     else if (purpose === 'BECA') await validateScholarshipDocumentUpload(formData)
     else throw new SecurityError('FORBIDDEN', 403, 'This document upload is not allowed')
@@ -180,11 +191,13 @@ async function readUpload(
   return formData
 }
 
+// Guarda interna para ramas de registro; la aceptacion digital usa otra clase de sesion.
 function requireVerifiedSession(session: VerifiedSession | null): VerifiedSession {
   if (!session) throw new SecurityError('UNAUTHORIZED', 401, 'Verified session is required')
   return session
 }
 
+// Devuelve el valor transformado por Zod, sin exponer detalles de sus errores al navegador.
 function parseOrReject<T>(schema: z.ZodType<T>, value: unknown, message: string): T {
   const result = schema.safeParse(value)
   if (!result.success) throw new SecurityError('INVALID_REQUEST', 400, message)

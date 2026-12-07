@@ -33,6 +33,7 @@ type CiunacProxyAuthorization = {
 
 const REQUEST_PURPOSES = new Set<OtpPurpose>(['CERTIFICADO', 'CONSTANCIA', 'UBICACION'])
 
+/** Traduce metodo/ruta a una operacion conocida; null obliga al proxy a rechazarla. */
 export function resolveCiunacProxyOperation(
   method: CiunacProxyMethod,
   path: string,
@@ -64,6 +65,7 @@ export function resolveCiunacProxyOperation(
   return null
 }
 
+/** Rechaza antes de contactar CIUNAC: 401 sin sesion requerida, 403 con permiso incompatible. */
 export function assertCiunacProxyAccess(
   operation: CiunacProxyOperation,
   verified: VerifiedSession | null,
@@ -83,6 +85,7 @@ export function assertCiunacProxyAccess(
   }
 }
 
+/** Restringe los tipos de solicitud al flujo OTP; tambien protege la lectura del cargo. */
 export function isRequestTypeAllowedForPurpose(typeId: number, purpose: OtpPurpose): boolean {
   if (purpose === 'CERTIFICADO') return typeId >= 1 && typeId <= 4
   if (purpose === 'CONSTANCIA') return typeId === 5 || typeId === 6
@@ -90,6 +93,7 @@ export function isRequestTypeAllowedForPurpose(typeId: number, purpose: OtpPurpo
   return false
 }
 
+/** Separa la consulta digital del registro: su cookie de consulta no requiere verificar correo. */
 export function getCiunacProxySessionKind(
   operation: CiunacProxyOperation,
 ): 'verified' | 'consultation' {
@@ -98,6 +102,7 @@ export function getCiunacProxySessionKind(
     : 'verified'
 }
 
+/** Comprueba permisos por operacion y proposito; no demuestra propiedad del recurso por DNI. */
 export function isCiunacProxyOperationAuthorized(
   operation: CiunacProxyOperation,
   authorization: CiunacProxyAuthorization,

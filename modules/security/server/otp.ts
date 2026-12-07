@@ -34,20 +34,24 @@ export type OtpVerificationResult =
   | { ok: true; challenge: OtpChallenge }
   | { ok: false; code: 'OTP_EXPIRED' | 'OTP_REUSED' | 'MAX_ATTEMPTS' | 'VERIFICATION_FAILED'; challenge: OtpChallenge };
 
+/** Genera seis digitos criptograficos sin cero inicial, compatibles con el number enviado a mailer. */
 export function generateOtpCode(): string {
   return randomInt(100_000, 1_000_000).toString();
 }
 
+// Vincula el codigo a su desafio; la cookie conserva este HMAC, no el codigo en claro.
 function hashOtp(challengeId: string, code: string, secret: string): string {
   return createHmac('sha256', secret).update(`${challengeId}:${code}`, 'utf8').digest('hex');
 }
 
+// Compara buffers de igual longitud con timingSafeEqual, en lugar de comparar el codigo como texto.
 function hashesMatch(actual: string, expected: string): boolean {
   const actualBuffer = Buffer.from(actual, 'hex');
   const expectedBuffer = Buffer.from(expected, 'hex');
   return actualBuffer.length === expectedBuffer.length && timingSafeEqual(actualBuffer, expectedBuffer);
 }
 
+/** Aplica reenvio y cuota segun el desafio recibido; crea el siguiente, sin enviar correo ni cookies. */
 export function createOtpChallenge(input: CreateChallengeInput): { challenge: OtpChallenge; code: string } {
   const now = input.now ?? Date.now();
   const recentSends = (input.previous?.sentAt ?? []).filter((sentAt) => sentAt >= now - OTP_RATE_WINDOW_MS);
@@ -80,6 +84,7 @@ export function createOtpChallenge(input: CreateChallengeInput): { challenge: Ot
   return { challenge, code };
 }
 
+/** Evalua vigencia, uso e intentos y devuelve el estado actualizado; la ruta debe persistirlo o limpiarlo. */
 export function verifyOtpCode(
   challenge: OtpChallenge,
   code: string,

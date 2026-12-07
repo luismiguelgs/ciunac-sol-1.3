@@ -61,6 +61,48 @@ describe('CIUNAC BFF route authorization', () => {
     expect(fetcher).not.toHaveBeenCalled()
   })
 
+  it.each([undefined, '', '2001-02-29', '2000-02-29T00:00:00.000Z', '2999-01-01'])(
+    'rejects invalid fechaNacimiento (%s) before saving the student',
+    async (fechaNacimiento) => {
+      const fetcher = vi.fn<typeof fetch>()
+      vi.stubGlobal('fetch', fetcher)
+
+      const response = await callPost(
+        ['estudiantes'],
+        { ...studentPayload('verified@example.com'), fechaNacimiento },
+        verifiedCookie('CERTIFICADO'),
+      )
+
+      expect(response.status).toBe(400)
+      expect(fetcher).not.toHaveBeenCalled()
+    },
+  )
+
+  it.each(['CERTIFICADO', 'CONSTANCIA', 'UBICACION'] as const)(
+    'forwards the date unchanged on student creation and update for %s',
+    async (purpose) => {
+      const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => jsonResponse({ id: 'student-1' }))
+      vi.stubGlobal('fetch', fetcher)
+      const cookie = purpose === 'UBICACION' ? locationCookie() : verifiedCookie(purpose)
+      const body = {
+        ...studentPayload('verified@example.com'),
+        ...(purpose === 'UBICACION' ? { imgDoc: '/identity.pdf' } : {}),
+      }
+
+      expect((await callPost(['estudiantes'], body, cookie)).status).toBe(200)
+      expect((await callPatch(['estudiantes', 'student-1'], body, cookie)).status).toBe(200)
+      expect(fetcher).toHaveBeenNthCalledWith(1, 'https://ciunac.test/estudiantes', expect.objectContaining({
+        method: 'POST', body: expect.any(String),
+      }))
+      expect(fetcher).toHaveBeenNthCalledWith(2, 'https://ciunac.test/estudiantes/student-1', expect.objectContaining({
+        method: 'PATCH', body: expect.any(String),
+      }))
+      for (const [, init] of fetcher.mock.calls) {
+        expect(JSON.parse(String(init?.body))).toEqual(body)
+      }
+    },
+  )
+
   it('rejects scholarship creation from a certificate session before parsing or forwarding', async () => {
     const fetcher = vi.fn<typeof fetch>()
     vi.stubGlobal('fetch', fetcher)
@@ -376,6 +418,7 @@ function studentPayload(email: string) {
     tipoDocumento: 'DNI',
     numeroDocumento: '12345678',
     celular: '999888777',
+    fechaNacimiento: '2000-02-29',
     email,
   }
 }

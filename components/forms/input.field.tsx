@@ -56,7 +56,7 @@ export default function InputField<T extends FieldValues>({ control, type='text'
                                         type={type}
                                         placeholder={placeholder} 
                                         disabled={disabled} 
-                                        ref={inputRef} 
+                                        ref={inputRef}
                                     />
                                 </FormControl>
                                 <FormDescription>{description}</FormDescription>

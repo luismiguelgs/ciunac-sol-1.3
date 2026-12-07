@@ -21,6 +21,7 @@ const PURPOSES_BY_NOTIFICATION: Record<string, OtpPurpose[]> = {
   REGISTER: ['NUEVO'],
 };
 
+/** Notifica una referencia al email de la sesion y emite comprobante tras aceptacion HTTP. */
 export async function POST(request: NextRequest) {
   return handleSecurityRoute('security.notification.failed', async () => {
     assertTrustedOrigin(request);
@@ -38,8 +39,7 @@ export async function POST(request: NextRequest) {
     await ciunacRequest('mailer', {
       method: 'POST',
       body: {
-        // The external mailer has no CONSTANCIA template yet. Keep that
-        // compatibility detail at the server boundary, not in the feature.
+        // Mailer aun usa la plantilla CERTIFICADO para constancias; el permiso sigue siendo CONSTANCIA.
         type: input.type === 'CONSTANCIA' ? 'CERTIFICADO' : input.type,
         email: session.email,
         user: input.reference,
@@ -48,6 +48,7 @@ export async function POST(request: NextRequest) {
 
     const receiptId = randomUUID();
     const response = NextResponse.json({ ok: true, receiptId }, { status: 202 });
+    // El comprobante acredita aceptacion HTTP, no entrega SMTP ni propiedad de la referencia.
     writeNotificationReceipt(response, receiptId, input.type, input.reference);
     return response;
   });

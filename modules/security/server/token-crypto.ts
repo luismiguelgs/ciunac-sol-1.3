@@ -4,10 +4,12 @@ const ALGORITHM = 'aes-256-gcm';
 const TOKEN_VERSION = 'v1';
 const AUTH_TAG_BYTES = 16;
 
+// Convierte el secreto validado por entorno en los 32 bytes requeridos por AES-256.
 function deriveKey(secret: string): Buffer {
   return createHash('sha256').update(secret, 'utf8').digest();
 }
 
+/** Cifra y autentica JSON con IV aleatorio; produce version.iv.tag.ciphertext, no gestiona expiracion. */
 export function encryptToken(payload: object, secret: string): string {
   const iv = randomBytes(12);
   const cipher = createCipheriv(ALGORITHM, deriveKey(secret), iv, { authTagLength: AUTH_TAG_BYTES });
@@ -26,6 +28,7 @@ export function encryptToken(payload: object, secret: string): string {
   ].join('.');
 }
 
+/** Devuelve null ante token ausente o invalido; el consumidor debe validar payload y vigencia. */
 export function decryptToken<T>(token: string | undefined, secret: string): T | null {
   if (!token) return null;
 

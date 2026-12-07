@@ -22,6 +22,7 @@ const PUBLIC_MESSAGES: Record<SecurityErrorCode, string> = {
   SERVICE_UNAVAILABLE: 'El servicio no esta disponible temporalmente.',
 };
 
+/** Traduce errores a mensajes publicos; desconocidos pasan a 503 y solo los 5xx se registran. */
 export function securityErrorResponse(event: string, correlationId: string, error: unknown): NextResponse {
   const securityError = error instanceof SecurityError
     ? error
@@ -44,6 +45,7 @@ export function securityErrorResponse(event: string, correlationId: string, erro
   );
 }
 
+/** Asigna correlacion y captura fallos de una ruta; la accion sigue siendo responsable de autorizar. */
 export async function handleSecurityRoute(
   event: string,
   action: (correlationId: string) => Promise<NextResponse> | NextResponse,

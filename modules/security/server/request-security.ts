@@ -5,6 +5,7 @@ import { SecurityError } from '@/modules/security/server/security-error';
 
 const MAX_JSON_BYTES = 1024 * 1024;
 
+/** Exige coincidencia exacta con APP_BASE_URL; controla origen, no identidad ni permisos. */
 export function assertTrustedOrigin(request: NextRequest): void {
   const origin = request.headers.get('origin');
   if (!origin || origin !== getAppOrigin()) {
@@ -12,6 +13,7 @@ export function assertTrustedOrigin(request: NextRequest): void {
   }
 }
 
+/** Comprueba Content-Type, tamano declarado y JSON; devuelve unknown para validacion posterior. */
 export async function readJsonBody(request: NextRequest): Promise<unknown> {
   const contentType = request.headers.get('content-type') ?? '';
   const contentLength = Number(request.headers.get('content-length') ?? '0');
@@ -20,6 +22,7 @@ export async function readJsonBody(request: NextRequest): Promise<unknown> {
     throw new SecurityError('INVALID_REQUEST', 415, 'Content-Type must be application/json');
   }
 
+  // Solo limita la cabecera declarada: no mide bytes reales si Content-Length falta o es incorrecto.
   if (Number.isFinite(contentLength) && contentLength > MAX_JSON_BYTES) {
     throw new SecurityError('INVALID_REQUEST', 413, 'Request payload is too large');
   }
@@ -31,6 +34,7 @@ export async function readJsonBody(request: NextRequest): Promise<unknown> {
   }
 }
 
+/** Valida y transforma la entrada con Zod; rechaza con 400 sin revelar los detalles del schema. */
 export async function parseJsonBody<T>(request: NextRequest, schema: z.ZodType<T>): Promise<T> {
   const payload = await readJsonBody(request);
 

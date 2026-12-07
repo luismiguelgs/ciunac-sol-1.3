@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { birthDateSchema } from '@/modules/shared/application/birth-date.schema'
 
 const required = 'El campo es requerido'
 
@@ -10,6 +11,7 @@ export const certificateBasicDataFormSchema = z.object({
   nivel: z.string().trim().regex(/^[1-9]\d*$/, required),
   tipo_documento: z.enum(['DNI', 'CE', 'PASAPORTE']),
   celular: z.string().trim().regex(/^\d{9}$/, 'El celular debe tener 9 digitos.'),
+  fechaNacimiento: birthDateSchema,
   dni: z.string().trim().regex(/^[A-Za-z0-9]{8,9}$/, 'El documento no es valido.'),
   estudianteId: z.string().trim(),
   estudiante: z.boolean(),
@@ -47,5 +49,6 @@ export const certificateBasicDataInitialValues: CertificateBasicDataFormValues =
   tipo_documento: 'DNI',
   dni: '',
   celular: '',
+  fechaNacimiento: '',
   estudianteId: '',
 }

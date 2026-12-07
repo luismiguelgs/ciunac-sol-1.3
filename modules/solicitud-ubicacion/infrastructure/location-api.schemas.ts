@@ -1,5 +1,6 @@
 import { paymentRequestFields, validatePaymentRequest } from '@/modules/shared/infrastructure/api/payment-fields'
 import { z } from 'zod'
+import { birthDateSchema } from '@/modules/shared/application/birth-date.schema'
 import { isLocationDocument } from '../model'
 
 const stringId = z.union([z.string().trim().min(1), z.number().int().positive()]).transform(String)
@@ -21,6 +22,7 @@ export const locationStudentRequestDtoSchema = z.object({
   tipoDocumento: z.enum(['DNI', 'CE', 'PASAPORTE']),
   numeroDocumento: z.string().trim().regex(/^[A-Za-z0-9]{8,9}$/),
   celular: z.string().trim().regex(/^\d{9}$/),
+  fechaNacimiento: birthDateSchema,
   email: z.string().trim().email().max(254),
   imgDoc: documentReference,
 }).strict().superRefine((data, context) => {

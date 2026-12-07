@@ -35,6 +35,7 @@ type ConstanciaBasicDataBase = {
   documentType: ConstanciaDocumentType
   documentNumber: string
   phone: string
+  birthDate: string
   existingStudentId: string | null
 }
 

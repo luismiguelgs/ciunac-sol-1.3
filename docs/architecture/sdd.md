@@ -277,6 +277,9 @@ y perfil siguen bajo validacion autoritativa de cada feature en el BFF.
 
 Politica implementada del BFF CIUNAC:
 
+La [guia de lectura de API y seguridad](walkthroughs/api-seguridad.md) detalla
+funciones, consumidores, cookies, diagramas y limitaciones comprobadas del codigo.
+
 - `app/api/ciunac/proxy-policy.ts` traduce metodo y ruta a una
   operacion cerrada; no existe autorizacion ambigua `either`.
 - `app/api/ciunac/proxy-validation.ts` concentra los contratos de transporte y

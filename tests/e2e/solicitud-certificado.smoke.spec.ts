@@ -1,4 +1,5 @@
 import { expect, Page, test } from '@playwright/test'
+import { selectBirthDate } from './support/birth-date'
 import {
   getMockRequests,
   getMockOtp,
@@ -47,6 +48,7 @@ async function completeCertificateBasicData(page: Page, options: BasicDataOption
     await page.locator('input[name="nombres"]').fill('MARIA')
     await page.locator('input[name="celular"]').fill('999888777')
   }
+  await selectBirthDate(page)
   if (options.unacStudent) {
     await page.getByRole('switch', { name: /Alumno UNAC/i }).click()
     await selectOption(page, 'Facultad', /INGENIERIA/i)
@@ -103,8 +105,14 @@ test('@smoke registra una solicitud de certificado de extremo a extremo', async 
   await page.locator('input[name="nombres"]').fill('MARIA')
   await page.locator('input[name="celular"]').fill('999888777')
   await page.getByRole('button', { name: 'Siguiente' }).click()
+  await expect(page.getByText('Ingrese una fecha de nacimiento válida.')).toBeVisible()
+  await selectBirthDate(page)
+  await page.getByRole('button', { name: 'Siguiente' }).click()
 
   await expect(page.getByLabel('Monto pagado', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Anterior' }).click()
+  await expect(page.getByLabel('Fecha de nacimiento', { exact: true })).toHaveText('29/02/2000')
+  await page.getByRole('button', { name: 'Siguiente' }).click()
   await selectOption(page, 'Monto pagado', /S\/50\.00/i)
   await page.locator('input[name="numero_voucher"]').fill('123456789012345')
 
@@ -143,7 +151,9 @@ test('@smoke registra una solicitud de certificado de extremo a extremo', async 
   expect(requests).toEqual(
     expect.arrayContaining([
       expect.objectContaining({ method: 'POST', path: '/upload/vouchers' }),
-      expect.objectContaining({ method: 'POST', path: '/estudiantes' }),
+      expect.objectContaining({
+        method: 'POST', path: '/estudiantes', body: expect.objectContaining({ fechaNacimiento: '2000-02-29' }),
+      }),
       expect.objectContaining({ method: 'POST', path: '/solicitudes' }),
       expect.objectContaining({ method: 'POST', path: '/mailer' }),
     ]),
@@ -207,7 +217,9 @@ test('actualiza un estudiante existente y envia alumno UNAC sin documento adicio
   const studentUpdates = requests.filter((item) => item.method === 'PATCH' && item.path === '/estudiantes/student-e2e')
   const requestCreates = requests.filter((item) => item.method === 'POST' && item.path === '/solicitudes')
   expect(studentUpdates).toHaveLength(1)
-  expect(studentUpdates[0].body).toMatchObject({ facultadId: 1, escuelaId: 1, codigo: '20260001' })
+  expect(studentUpdates[0].body).toMatchObject({
+    facultadId: 1, escuelaId: 1, codigo: '20260001', fechaNacimiento: '2000-02-29',
+  })
   expect(requestCreates).toHaveLength(1)
   expect(requestCreates[0].body).toMatchObject({ alumnoCiunac: true })
   expect(requestCreates[0].body).not.toHaveProperty('imgCertEstudio')

@@ -3,17 +3,31 @@
 ## Proposito
 Documentar las fronteras HTTP visibles desde el navegador y la comunicacion server-side con servicios externos.
 
+Para seguir cada funcion y sus consumidores, ver la
+[guia de API y seguridad](../architecture/walkthroughs/api-seguridad.md).
+
 ## Frontera BFF
-El navegador solo consume rutas same-origin de Next.js. `/api/ciunac/[...path]` aplica allowlist, sesion, origen, content type, tamano y validacion Zod antes de reenviar una operacion. La cabecera `x-api-key` se agrega exclusivamente en servidor.
+El acceso del navegador a CIUNAC y a las operaciones de seguridad usa rutas same-origin de Next.js. `/api/ciunac/[...path]` aplica allowlist y sesion; en escrituras comprueba origen y valida JSON o multipart segun la operacion antes de reenviarla. La cabecera `x-api-key` se agrega exclusivamente en servidor. El widget CAPTCHA y los enlaces de documentos digitales pueden contactar proveedores externos desde el navegador.
 
 | Endpoint interno | Metodo | Autorizacion | Respuesta |
 | --- | --- | --- | --- |
-| `/api/security/otp/request` | `POST` | CAPTCHA valido | `202 { ok: true }` |
+| `/api/security/otp/request` | `POST` | CAPTCHA valido | `202 { ok: true, expiresInSeconds, resendInSeconds }` |
 | `/api/security/otp/verify` | `POST` | Desafio OTP valido | `200 { ok: true }` |
-| `/api/security/consulta` | `POST` | CAPTCHA valido | `{ ok, found }` |
+| `/api/security/consulta` | `POST` | CAPTCHA valido | `200 { ok: true, found }` |
 | `/api/security/notifications` | `POST` | Sesion de email verificada | `202 { ok: true, receiptId }` |
 | `/api/security/ubicacion/profile` | `POST` | Sesion OTP `UBICACION` | `200 { ok: true }` + cookie `HttpOnly` |
 | `/api/ciunac/[...path]` | `GET/POST/PATCH` | Operacion y proposito exactos | Payload, `204` sin cuerpo o error normalizado |
+
+### Tiempos OTP y limites de entrada
+
+Tiempos OTP comprobados en codigo al 2026-09-29: `expiresInSeconds = 300` y
+`resendInSeconds = 180`. Se permiten cinco intentos y hasta cinco envios en
+15 minutos segun el historial de la cookie, no un contador persistente global.
+La cookie del desafio dura 15 minutos, distinto de los cinco minutos del codigo.
+
+La comprobacion JSON de 1 MiB se basa en Content-Length, no en una lectura acotada
+del body. Multipart exige longitud declarada y luego valida el archivo real.
+Estas comprobaciones no equivalen a autorizar la propiedad de documentos o URLs.
 
 ### Politica del Proxy CIUNAC
 

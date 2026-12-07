@@ -1,5 +1,3 @@
-import React from "react"
-
 export const getIconByCode = (code:string) => {
     switch (code) {
         case '1':

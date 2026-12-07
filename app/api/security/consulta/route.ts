@@ -8,6 +8,7 @@ import { findConsultationRequests } from '@/modules/consultas/server';
 
 export const runtime = 'nodejs';
 
+/** Tras CAPTCHA, busca solicitudes y crea sesion de consulta solo si hay resultados. */
 export async function POST(request: NextRequest) {
   return handleSecurityRoute('security.consultation.failed', async () => {
     assertTrustedOrigin(request);
@@ -15,6 +16,7 @@ export async function POST(request: NextRequest) {
     const remoteIp = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
     await verifyCaptchaToken(input.captchaToken, remoteIp);
 
+    // Este lookup no carga textos; la pagina de resultados volvera a consultar los datos.
     const { documentNumber, requests } = await findConsultationRequests({
       documentNumber: input.documento,
       type: input.type,
